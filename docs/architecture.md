@@ -193,6 +193,8 @@ CREATE TABLE IF NOT EXISTS releases (
     raw_body TEXT NOT NULL,
     impact_level TEXT NOT NULL,
     summary_pt TEXT NOT NULL,
+    categories_json TEXT NOT NULL DEFAULT '[]',
+    highlights_json TEXT NOT NULL DEFAULT '[]',
     url TEXT NOT NULL,
     read_at TEXT NOT NULL,
     FOREIGN KEY (repo_id) REFERENCES repositories(id) ON DELETE CASCADE,
