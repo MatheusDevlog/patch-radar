@@ -34,8 +34,8 @@ Acompanhamento incremental das entregas do **Patch Radar**. Cada item representa
 
 ## Fase 2 — Persistência SQL, RAG Local e Casos de Uso
 
-- [ ] Implementar `src/patch_radar/adapters/sqlite_repository.py` (schema `repositories`/`releases`, idempotência via `UNIQUE`, consultas com `JOIN`, `WHERE` e `GROUP BY`).
-- [ ] Escrever testes de integração SQLite em `:memory:` (`tests/integration/test_sqlite_repository.py`).
+- [x] Implementar `src/patch_radar/adapters/sqlite_repository.py` (schema `repositories`/`releases`, idempotência via `UNIQUE`, consultas com `JOIN`, `WHERE` e `GROUP BY`).
+- [x] Escrever testes de integração SQLite em `:memory:` (`tests/integration/test_sqlite_repository.py`).
 - [ ] Implementar `src/patch_radar/adapters/vector_store.py` (chunking determinístico e busca vetorial com ChromaDB).
 - [ ] Escrever testes de integração do VectorStore (`tests/integration/test_vector_store.py`).
 - [ ] Implementar casos de uso `manage_repos.py`, `check_releases.py` e `ask_changelog.py`.
