@@ -77,6 +77,10 @@ Em todo código escrito pelo desenvolvedor (tanto em **Mão na Massa** quanto na
 - **Nível 2 (*We Do*):** padrão já aplicado em outro módulo → fornecimento de assinatura/esqueleto ou referência análoga para implementação.
 - **Nível 3 (*You Do*):** padrão consolidado ou tarefa recorrente → especificação objetiva no formato de requisito técnico.
 
+### Test Drive por Micro-bloco (Feedback Vivo no Terminal)
+- Ao concluir cada micro-bloco funcional ou módulo (mesmo ainda parcial/cru), além dos testes automatizados, propor um **Test Drive rápido** dentro do container Docker via `make lab` (`playground.py`, ignorado no Git) usando dados reais (ex.: um release real do GitHub, embeddings no Gemini ou consulta real ao SQLite/ChromaDB) para visualizar concretamente entrada → processamento → saída no terminal.
+- O objetivo é manter o ciclo de feedback curto e consolidar o modelo mental de como cada peça funciona na prática antes de seguir para o próximo bloco.
+
 ### Protocolo de Debugging (Investigar Antes de Corrigir)
 - Quando ocorrer um erro de execução, lint ou falha de teste, o agente **não entrega a correção pronta de imediato**.
 - O desenvolvedor analisa o traceback/saída e formula sua **primeira hipótese** (causa provável e onde investigar).
