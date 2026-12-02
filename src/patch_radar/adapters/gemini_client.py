@@ -12,7 +12,7 @@ from patch_radar.domain.entities import (
 )
 from patch_radar.domain.exceptions import ExternalServiceError, LLMResponseError
 
-DEFAULT_GENERATION_MODEL = "gemini-4-hydrogen"
+DEFAULT_GENERATION_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_EMBEDDING_MODEL = "gemini-embedding-2"
 DEFAULT_TEMPERATURE = 0.2
 
@@ -123,10 +123,13 @@ class GeminiClient:
         if not texts:
             return []
 
+        contents = [
+            types.Content(parts=[types.Part.from_text(text=text)]) for text in texts
+        ]
         try:
             response = self._client.models.embed_content(
                 model=self._embedding_model,
-                contents=texts,
+                contents=contents,
             )
         except errors.APIError as exc:
             raise ExternalServiceError(

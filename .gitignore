@@ -37,3 +37,6 @@ coverage.xml
 .idea/
 .DS_Store
 Thumbs.db
+
+# Laboratório local (Test Drive)
+playground.py

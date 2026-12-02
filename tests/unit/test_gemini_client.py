@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from google.genai import errors
+from google.genai import errors, types
 
 from patch_radar.adapters.gemini_client import (
     DEFAULT_EMBEDDING_MODEL,
@@ -229,7 +229,10 @@ def test_embed_texts_returns_vectors_for_each_text() -> None:
     assert vectors == [[0.1, 0.2], [0.3, 0.4]]
     assert len(models.embed_calls) == 1
     assert models.embed_calls[0]["model"] == DEFAULT_EMBEDDING_MODEL
-    assert models.embed_calls[0]["contents"] == ["Vulkan fix", "DualSense support"]
+    assert models.embed_calls[0]["contents"] == [
+        types.Content(parts=[types.Part.from_text(text="Vulkan fix")]),
+        types.Content(parts=[types.Part.from_text(text="DualSense support")]),
+    ]
 
 
 def test_embed_texts_raises_external_error_on_api_error() -> None:
