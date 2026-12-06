@@ -45,10 +45,10 @@ Acompanhamento incremental das entregas do **Patch Radar**. Cada item representa
 
 ## Fase 3 — Orquestração LangGraph e Interface CLI
 
-- [ ] Implementar `src/patch_radar/adapters/agent_graph.py` com LangGraph (`StateGraph`, estado tipado, roteamento condicional `check`/`ask` e limite de iterações).
-- [ ] Escrever testes unitários/integração do grafo de estados (`tests/integration/test_agent_graph.py`).
-- [ ] Implementar CLI em `src/patch_radar/interfaces/cli/main.py` (`typer` + `rich`) com comandos `add-repo`, `list-repos`, `check`, `ask` e `stats`.
-- [ ] Validar execução ponta a ponta da CLI dentro do Docker.
+- [x] Implementar `src/patch_radar/adapters/agent_graph.py` com LangGraph (`StateGraph`, estado tipado, roteamento condicional `check`/`ask` e limite de iterações).
+- [x] Escrever testes unitários/integração do grafo de estados (`tests/integration/test_agent_graph.py`).
+- [x] Implementar CLI em `src/patch_radar/interfaces/cli/main.py` (`typer` + `rich`) com comandos `add-repo`, `list-repos`, `check`, `ask` e `stats`.
+- [x] Validar execução ponta a ponta da CLI dentro do Docker.
 
 ---
 
