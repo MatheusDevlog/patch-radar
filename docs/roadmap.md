@@ -38,8 +38,8 @@ Acompanhamento incremental das entregas do **Patch Radar**. Cada item representa
 - [x] Escrever testes de integração SQLite em `:memory:` (`tests/integration/test_sqlite_repository.py`).
 - [x] Implementar `src/patch_radar/adapters/vector_store.py` (chunking determinístico e busca vetorial com ChromaDB).
 - [x] Escrever testes de integração do VectorStore (`tests/integration/test_vector_store.py`).
-- [ ] Implementar casos de uso `manage_repos.py`, `check_releases.py` e `ask_changelog.py`.
-- [ ] Escrever testes unitários dos casos de uso com fakes dos `Ports` (`tests/unit/test_use_cases.py`).
+- [x] Implementar casos de uso `manage_repos.py`, `check_releases.py` e `ask_changelog.py`.
+- [x] Escrever testes unitários dos casos de uso com fakes dos `Ports` (`tests/unit/test_use_cases.py`).
 
 ---
 
