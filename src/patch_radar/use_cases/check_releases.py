@@ -63,8 +63,7 @@ class CheckReleasesUseCase:
 
         for repo in repositories:
             if repo.id is None:
-                raise ValueError(
-                    f"Repositório sem ID persistido: {repo.full_name}.")
+                raise ValueError(f"Repositório sem ID persistido: {repo.full_name}.")
 
             checked_repositories.append(repo.full_name)
             try:
@@ -83,8 +82,7 @@ class CheckReleasesUseCase:
                 try:
                     summary = self._process_new_release(repo, release)
                 except PatchRadarError as exc:
-                    errors.append(
-                        f"{repo.full_name}@{release.tag_name}: {exc}")
+                    errors.append(f"{repo.full_name}@{release.tag_name}: {exc}")
                     continue
 
                 new_releases.append(summary)
@@ -114,8 +112,7 @@ class CheckReleasesUseCase:
         self, repo: Repository, release: ReleaseRaw
     ) -> ReleaseSummary:
         if repo.id is None:
-            raise ValueError(
-                f"Repositório sem ID persistido: {repo.full_name}.")
+            raise ValueError(f"Repositório sem ID persistido: {repo.full_name}.")
 
         summary = self._llm_client.summarize_release(release)
         normalized_summary = summary.model_copy(
