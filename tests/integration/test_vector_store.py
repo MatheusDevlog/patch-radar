@@ -198,3 +198,17 @@ def test_persists_chunks_to_disk_and_reloads_collection(tmp_path: Path) -> None:
     assert (
         results[0].url == "https://github.com/zortos293/Lichii/releases/tag/build-460"
     )
+
+
+def test_index_chunks_deduplicates_duplicate_ids_within_same_batch(
+    store: ChromaVectorStore,
+) -> None:
+    chunks = chunk_release(_make_release(tag_name="build-461"))
+    assert len(chunks) == 1
+
+    store.index_chunks([chunks[0], chunks[0]])
+
+    assert store._collection.count() == 1
+    results = store.search("vulkan", top_k=5)
+    assert len(results) == 1
+    assert results[0].tag_name == "build-461"

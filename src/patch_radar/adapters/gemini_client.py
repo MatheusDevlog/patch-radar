@@ -1,5 +1,6 @@
 from typing import Any
 
+import httpx
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
@@ -37,7 +38,7 @@ class GeminiClient:
         self._embedding_model = embedding_model
 
     def summarize_release(self, release: ReleaseRaw) -> ReleaseSummary:
-        changelog = release.body or "Sem notas de release informadas."
+        changelog = release.body.strip() or "Sem notas de release informadas."
         prompt = (
             "Você é um engenheiro de software analisando changelogs de projetos "
             "open source.\n"
@@ -62,7 +63,7 @@ class GeminiClient:
                 contents=prompt,
                 config=config,
             )
-        except errors.APIError as exc:
+        except (errors.APIError, httpx.HTTPError) as exc:
             raise ExternalServiceError(
                 f"Falha ao comunicar com a API do Gemini: {exc}"
             ) from exc
@@ -131,7 +132,7 @@ class GeminiClient:
                 model=self._embedding_model,
                 contents=contents,
             )
-        except errors.APIError as exc:
+        except (errors.APIError, httpx.HTTPError) as exc:
             raise ExternalServiceError(
                 f"Falha ao gerar embeddings no Gemini: {exc}"
             ) from exc

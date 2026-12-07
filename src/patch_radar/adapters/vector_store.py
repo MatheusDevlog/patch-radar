@@ -48,16 +48,17 @@ class ChromaVectorStore:
         if not chunks:
             return
 
-        documents = [chunk.content for chunk in chunks]
+        unique_chunks = list({chunk.chunk_id: chunk for chunk in chunks}.values())
+        documents = [chunk.content for chunk in unique_chunks]
         embeddings = self._embedding_client.embed_texts(documents)
-        ids = [chunk.chunk_id for chunk in chunks]
+        ids = [chunk.chunk_id for chunk in unique_chunks]
         metadatas = [
             {
                 "repo_name": chunk.repo_name,
                 "tag_name": chunk.tag_name,
                 "url": chunk.url,
             }
-            for chunk in chunks
+            for chunk in unique_chunks
         ]
         self._collection.upsert(
             ids=ids,

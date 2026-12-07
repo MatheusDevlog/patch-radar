@@ -41,6 +41,8 @@ class GitHubClient:
     def fetch_releases(
         self, owner: str, name: str, limit: int = 10
     ) -> list[ReleaseRaw]:
+        if limit <= 0:
+            raise ValueError("limit deve ser maior que zero.")
         endpoint = f"/repos/{owner}/{name}/releases"
         try:
             with httpx.Client(

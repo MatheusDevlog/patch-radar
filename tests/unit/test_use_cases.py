@@ -601,3 +601,84 @@ def test_ask_changelog_validates_inputs(
 
     with pytest.raises(ValueError):
         use_case.execute(question, top_k=top_k, repo_slug=repo_slug)
+
+
+def test_check_releases_handles_repository_without_releases() -> None:
+    repo_port = _FakeReleaseRepository()
+    repo_port.add_repository(
+        Repository(owner="zortos293", name="Lichii", category="port")
+    )
+    llm = _FakeLLMClient()
+    vector_store = _FakeVectorStore()
+    use_case = CheckReleasesUseCase(
+        github_client=_FakeGitHubClient(releases_by_repo={"zortos293/Lichii": []}),
+        repository=repo_port,
+        llm_client=llm,
+        vector_store=vector_store,
+    )
+
+    result = use_case.execute()
+
+    assert result.checked_repositories == ["zortos293/Lichii"]
+    assert result.new_releases == []
+    assert result.skipped_count == 0
+    assert result.errors == []
+    assert llm.summarize_calls == 0
+    assert vector_store.index_calls == 0
+
+
+def test_check_releases_skips_duplicate_tags_within_same_payload() -> None:
+    repo_port = _FakeReleaseRepository()
+    repo_port.add_repository(
+        Repository(owner="zortos293", name="Lichii", category="port")
+    )
+    duplicate_release = _make_release(tag_name="build-463")
+    llm = _FakeLLMClient()
+    vector_store = _FakeVectorStore()
+    use_case = CheckReleasesUseCase(
+        github_client=_FakeGitHubClient(
+            releases_by_repo={
+                "zortos293/Lichii": [duplicate_release, duplicate_release]
+            }
+        ),
+        repository=repo_port,
+        llm_client=llm,
+        vector_store=vector_store,
+    )
+
+    result = use_case.execute()
+
+    assert [item.version for item in result.new_releases] == ["build-463"]
+    assert result.skipped_count == 1
+    assert result.errors == []
+    assert llm.summarize_calls == 1
+    assert vector_store.index_calls == 1
+
+
+def test_check_releases_skips_duplicate_tag_even_after_first_attempt_fails() -> None:
+    repo_port = _FakeReleaseRepository()
+    repo_port.add_repository(
+        Repository(owner="zortos293", name="Lichii", category="port")
+    )
+    duplicate_release = _make_release(tag_name="build-464")
+    llm = _FakeLLMClient(
+        summarize_errors_by_tag={"build-464": LLMResponseError("JSON inválido.")}
+    )
+    use_case = CheckReleasesUseCase(
+        github_client=_FakeGitHubClient(
+            releases_by_repo={
+                "zortos293/Lichii": [duplicate_release, duplicate_release]
+            }
+        ),
+        repository=repo_port,
+        llm_client=llm,
+        vector_store=_FakeVectorStore(),
+    )
+
+    result = use_case.execute()
+
+    assert result.new_releases == []
+    assert result.skipped_count == 1
+    assert len(result.errors) == 1
+    assert "zortos293/Lichii@build-464" in result.errors[0]
+    assert llm.summarize_calls == 1
