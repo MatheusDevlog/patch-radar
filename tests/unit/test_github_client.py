@@ -168,3 +168,11 @@ def test_fetch_releases_raises_external_error_on_malformed_payload(
 
     with pytest.raises(ExternalServiceError):
         client.fetch_releases("PCSX2", "pcsx2")
+
+
+@pytest.mark.parametrize("invalid_limit", [0, -1])
+def test_fetch_releases_validates_positive_limit(invalid_limit: int) -> None:
+    client = GitHubClient()
+
+    with pytest.raises(ValueError, match="limit"):
+        client.fetch_releases("PCSX2", "pcsx2", limit=invalid_limit)

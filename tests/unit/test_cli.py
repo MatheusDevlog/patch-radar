@@ -15,7 +15,13 @@ from patch_radar.domain.entities import (
     RepoCategory,
     Repository,
 )
-from patch_radar.domain.exceptions import ExternalServiceError, GitHubRateLimitError
+from patch_radar.domain.exceptions import (
+    ExternalServiceError,
+    GitHubRateLimitError,
+    LLMResponseError,
+    PatchRadarError,
+    RepositoryNotFoundError,
+)
 from patch_radar.interfaces.cli import main as cli_main
 from patch_radar.use_cases.check_releases import CheckReleasesResult
 
@@ -321,4 +327,106 @@ def test_cli_handles_external_service_exceptions_without_traceback(
     result = runner.invoke(cli_main.app, ["check"])
     assert result.exit_code == 1
     assert expected_snippet in result.output
+    assert "Traceback" not in result.output
+
+
+def test_cli_check_renders_no_updates_message_when_all_skipped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    idle_agent = _FakeAgent(
+        check_state={
+            "intent": "check",
+            "check_result": CheckReleasesResult(
+                checked_repositories=["zortos293/Lichii"],
+                new_releases=[],
+                skipped_count=2,
+                errors=[],
+            ),
+            "error": None,
+        }
+    )
+
+    @contextmanager
+    def _idle_open_agent() -> Iterator[_FakeAgent]:
+        yield idle_agent
+
+    monkeypatch.setattr(cli_main, "open_agent", _idle_open_agent)
+
+    result = runner.invoke(cli_main.app, ["check"])
+    assert result.exit_code == 0
+    assert "Ignorados (já processados): 2" in result.output
+    assert "Nenhuma novidade encontrada." in result.output
+
+
+def test_cli_handles_missing_agent_results_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    empty_state_agent = _FakeAgent(check_state={}, ask_state={})
+
+    @contextmanager
+    def _open_empty_state_agent() -> Iterator[_FakeAgent]:
+        yield empty_state_agent
+
+    monkeypatch.setattr(cli_main, "open_agent", _open_empty_state_agent)
+
+    check_res = runner.invoke(cli_main.app, ["check"])
+    assert check_res.exit_code == 1
+    assert "Nenhum resultado retornado pela verificação." in check_res.output
+    assert "Traceback" not in check_res.output
+
+    ask_res = runner.invoke(cli_main.app, ["ask", "O que mudou?"])
+    assert ask_res.exit_code == 1
+    assert "Nenhuma resposta retornada pelo agente." in ask_res.output
+    assert "Traceback" not in ask_res.output
+
+
+@pytest.mark.parametrize(
+    ("raised_error", "expected_snippet"),
+    [
+        (RepositoryNotFoundError("Repositório ausente."), "Repositório ausente."),
+        (LLMResponseError("JSON inválido."), "JSON inválido."),
+        (PatchRadarError("Erro genérico de domínio."), "Erro genérico de domínio."),
+        (OSError("Permissão negada"), "armazenamento local"),
+        (RuntimeError("Falha imprevista"), "falha inesperada"),
+    ],
+)
+def test_cli_handles_remaining_command_errors_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+    raised_error: Exception,
+    expected_snippet: str,
+) -> None:
+    failing_agent = _FakeAgent(check_error=raised_error, ask_error=raised_error)
+
+    @contextmanager
+    def _failing_open_agent() -> Iterator[_FakeAgent]:
+        yield failing_agent
+
+    monkeypatch.setattr(cli_main, "open_agent", _failing_open_agent)
+
+    check_res = runner.invoke(cli_main.app, ["check"])
+    assert check_res.exit_code == 1
+    assert expected_snippet in check_res.output
+    assert "Traceback" not in check_res.output
+
+    ask_res = runner.invoke(cli_main.app, ["ask", "Teste"])
+    assert ask_res.exit_code == 1
+    assert expected_snippet in ask_res.output
+    assert "Traceback" not in ask_res.output
+
+
+@pytest.mark.parametrize("command_args", [["list-repos"], ["stats"]])
+def test_cli_handles_local_storage_error_on_repository_commands(
+    monkeypatch: pytest.MonkeyPatch,
+    command_args: list[str],
+) -> None:
+    @contextmanager
+    def _failing_open_manage_repos() -> Iterator[object]:
+        raise OSError("Disco somente leitura")
+        yield
+
+    monkeypatch.setattr(cli_main, "open_manage_repos", _failing_open_manage_repos)
+
+    result = runner.invoke(cli_main.app, command_args)
+    assert result.exit_code == 1
+    assert "armazenamento local" in result.output
     assert "Traceback" not in result.output

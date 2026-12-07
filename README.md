@@ -36,17 +36,171 @@ O projeto segue **Clean Architecture** (`domain`, `use_cases`, `adapters`, `inte
 
 ---
 
-## Execução com Docker
+## Configuração e Execução com Docker
 
-Todo o ambiente de desenvolvimento, testes e lint roda isolado em container:
+Todo o ambiente de desenvolvimento, CLI, testes e lint roda isolado dentro de container Docker, sem instalar dependências Python no host.
+
+### 1. Pré-requisitos e variáveis de ambiente
+
+Copie o arquivo de exemplo e configure sua chave do Gemini:
 
 ```bash
 cp .env.example .env
-docker compose build
-docker compose run --rm app ruff check .
-docker compose run --rm app ruff format --check .
-docker compose run --rm app pytest --cov=patch_radar
 ```
+
+Variáveis em `.env`:
+
+| Variável | Obrigatória | Descrição |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Sim (para `check` e `ask`) | Chave da API do Google Gemini (resumos estruturados e embeddings). |
+| `GITHUB_TOKEN` | Não | Personal Access Token do GitHub para ampliar o rate limit da API REST. |
+| `PATCH_RADAR_DB_PATH` | Não | Caminho do banco SQLite (padrão: `data/patch_radar.db`). |
+| `PATCH_RADAR_CHROMA_PATH` | Não | Diretório de persistência do ChromaDB (padrão: `data/chroma`). |
+
+### 2. Build da imagem
+
+```bash
+make build
+```
+
+Ou diretamente com Docker Compose:
+
+```bash
+docker compose build
+```
+
+### 3. Atalhos para executar a CLI
+
+Você pode invocar a CLI diretamente pelo Docker Compose, usar os alvos do `Makefile` ou criar um `alias` na sua sessão de terminal:
+
+```bash
+# Diretamente via Docker Compose
+docker compose run --rm app patch-radar --help
+
+# Atalhos via Makefile
+make radar ARGS="--help"
+make list-repos
+make check
+make check ARGS="--repo zortos293/Lichii --limit 5"
+make stats
+
+# Alias opcional no shell (~/.bashrc ou ~/.zshrc)
+alias patch-radar='docker compose run --rm app patch-radar'
+```
+
+---
+
+## Guia de Comandos da CLI
+
+Categorias aceitas no cadastro: `emulador`, `port`, `linux`, `windows`, `mac`, `driver`, `ferramenta`.
+
+### Cadastrar e listar repositórios
+
+```bash
+docker compose run --rm app patch-radar add-repo zortos293/Lichii --category port
+docker compose run --rm app patch-radar add-repo PCSX2/pcsx2 --category emulador
+docker compose run --rm app patch-radar list-repos
+docker compose run --rm app patch-radar list-repos --category port
+```
+
+### Verificar novos releases (`check`)
+
+```bash
+docker compose run --rm app patch-radar check
+docker compose run --rm app patch-radar check --repo zortos293/Lichii --limit 5
+docker compose run --rm app patch-radar check --category emulador
+```
+
+### Consultar changelogs via RAG (`ask`)
+
+```bash
+docker compose run --rm app patch-radar ask "O que mudou no renderizador Vulkan?"
+docker compose run --rm app patch-radar ask "Teve correção de áudio?" --repo zortos293/Lichii --top-k 3
+```
+
+### Visualizar estatísticas (`stats`)
+
+```bash
+docker compose run --rm app patch-radar stats
+```
+
+---
+
+## Exemplos de Saída no Terminal
+
+### `check`
+
+```text
+Repositórios verificados: 2 | Novos releases: 1 | Ignorados (já processados): 2
+╭──────────────── zortos293/Lichii — build-457 ────────────────╮
+│ Impacto: alto                                                │
+│ Categorias: Vulkan, Linux                                    │
+│                                                              │
+│ Correções críticas de estabilidade no renderizador Vulkan.   │
+│                                                              │
+│ Destaques:                                                   │
+│ - Menos travamentos ao compilar shaders                      │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+### `ask`
+
+```text
+╭──────────────────── Resposta do Patch Radar ────────────────────╮
+│ O pipeline Vulkan recebeu correções de estabilidade na          │
+│ build-457, reduzindo travamentos durante a compilação de        │
+│ shaders.                                                        │
+│                                                                 │
+│ Versões citadas: build-457                                      │
+│                                                                 │
+│ Fontes:                                                         │
+│ - https://github.com/zortos293/Lichii/releases/tag/build-457    │
+╰─────────────────────────────────────────────────────────────────╯
+```
+
+### `stats`
+
+```text
+   Estatísticas do Patch Radar
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Métrica                  ┃ Valor ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ Repositórios monitorados │     2 │
+│ Releases processados     │     3 │
+│ Impacto alto             │     1 │
+│ Impacto médio            │     1 │
+│ Impacto baixo            │     1 │
+└──────────────────────────┴───────┘
+```
+
+---
+
+## Testes, Qualidade e CI
+
+A suíte automatizada cobre três camadas sem depender de internet ou cota real da API do Gemini:
+
+- `tests/unit/`: domínio, clientes externos com transporte/SDK simulados, casos de uso com fakes e CLI.
+- `tests/integration/`: SQLite real em `:memory:`, ChromaDB local e grafo de estados LangGraph.
+- `tests/e2e/`: fluxo ponta a ponta via `CliRunner` integrando CLI → LangGraph → SQLite → ChromaDB (simulando apenas as fronteiras HTTP GitHub/Gemini).
+
+Comandos de validação no Docker:
+
+```bash
+make lint
+make format
+make test
+make cov
+```
+
+Ou via Docker Compose:
+
+```bash
+docker compose run --rm app uv run --no-sync ruff check .
+docker compose run --rm app uv run --no-sync ruff format --check .
+docker compose run --rm app uv run --no-sync pytest --cov=patch_radar --cov-report=term-missing --cov-fail-under=90
+```
+
+O pipeline de CI em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa `ruff check .`, `ruff format --check .` e `pytest --cov=patch_radar` exigindo cobertura mínima de **90%**.
 
 ---
 

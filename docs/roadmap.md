@@ -54,10 +54,10 @@ Acompanhamento incremental das entregas do **Patch Radar**. Cada item representa
 
 ## Fase 4 — Testes E2E, Robustez e Cobertura
 
-- [ ] Implementar suíte E2E completa em `tests/e2e/` cobrindo cadastro de repositório → `check` → persistência SQLite → indexação RAG → consulta `ask` → `stats`.
-- [ ] Revisar tratamento de edge cases (changelogs vazios, repositórios sem releases, duplicidade de tags, falhas parciais de API).
-- [ ] Adicionar gate de cobertura mínima (`pytest-cov`) no `.github/workflows/ci.yml`.
-- [ ] Atualizar `README.md` com instruções finais de uso, exemplos de saída e comandos Docker.
+- [x] Implementar suíte E2E completa em `tests/e2e/` cobrindo cadastro de repositório → `check` → persistência SQLite → indexação RAG → consulta `ask` → `stats`.
+- [x] Revisar tratamento de edge cases (changelogs vazios, repositórios sem releases, duplicidade de tags, falhas parciais de API).
+- [x] Adicionar gate de cobertura mínima (`pytest-cov`) no `.github/workflows/ci.yml`.
+- [x] Atualizar `README.md` com instruções finais de uso, exemplos de saída e comandos Docker.
 
 ---
 

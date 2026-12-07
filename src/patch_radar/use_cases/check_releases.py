@@ -74,10 +74,14 @@ class CheckReleasesUseCase:
                 errors.append(f"{repo.full_name}: {exc}")
                 continue
 
+            seen_tags: set[str] = set()
             for release in releases:
-                if self._repository.release_exists(repo.id, release.tag_name):
+                if release.tag_name in seen_tags or self._repository.release_exists(
+                    repo.id, release.tag_name
+                ):
                     skipped_count += 1
                     continue
+                seen_tags.add(release.tag_name)
 
                 try:
                     summary = self._process_new_release(repo, release)

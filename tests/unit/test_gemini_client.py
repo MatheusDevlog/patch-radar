@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx
 import pytest
 from google.genai import errors, types
 
@@ -260,3 +261,45 @@ def test_embed_texts_raises_llm_error_on_empty_embedding_values() -> None:
 
     with pytest.raises(LLMResponseError):
         client.embed_texts(["texto 1"])
+
+
+def test_summarize_release_raises_external_error_on_httpx_error() -> None:
+    models = _FakeModels(error=httpx.ReadTimeout("timeout"))
+    client = GeminiClient(client=_FakeGenAIClient(models))
+
+    with pytest.raises(ExternalServiceError):
+        client.summarize_release(_make_release())
+
+
+def test_embed_texts_raises_external_error_on_httpx_error() -> None:
+    models = _FakeModels(error=httpx.ConnectError("connection failed"))
+    client = GeminiClient(client=_FakeGenAIClient(models))
+
+    with pytest.raises(ExternalServiceError):
+        client.embed_texts(["Vulkan fix"])
+
+
+def test_summarize_release_handles_empty_body_with_fallback_text() -> None:
+    expected = ReleaseSummary(
+        repo_name="PCSX2/pcsx2",
+        version="v2.2.0",
+        impact_level="baixo",
+        categories=[],
+        summary_pt="Release sem notas detalhadas.",
+        highlights=[],
+    )
+    models = _FakeModels(generate_response=_FakeResponse(parsed=expected))
+    client = GeminiClient(client=_FakeGenAIClient(models))
+    empty_release = ReleaseRaw(
+        repo_name="PCSX2/pcsx2",
+        tag_name="v2.2.0",
+        published_at=datetime(2026, 1, 15, 12, 0, tzinfo=UTC),
+        body="   ",
+        url="https://github.com/PCSX2/pcsx2/releases/tag/v2.2.0",
+    )
+
+    result = client.summarize_release(empty_release)
+
+    assert result == expected
+    sent_prompt = models.generate_calls[0]["contents"]
+    assert "Sem notas de release informadas." in sent_prompt
