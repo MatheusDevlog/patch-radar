@@ -1,8 +1,29 @@
 services:
   app:
+    image: patch-radar:latest
     build: .
     volumes:
       - .:/app
     env_file:
       - path: .env
         required: false
+
+  ui:
+    image: patch-radar:latest
+    build: .
+    profiles:
+      - ui
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    env_file:
+      - path: .env
+        required: false
+    command:
+      - streamlit
+      - run
+      - src/patch_radar/interfaces/ui/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true

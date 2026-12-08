@@ -31,7 +31,7 @@ O projeto segue **Clean Architecture** (`domain`, `use_cases`, `adapters`, `inte
 - **APIs e Contratos:** `httpx`, `pydantic` v2
 - **IA Aplicada e Orquestração:** `google-genai` (Google Gemini), `chromadb` (RAG), `langgraph` (`StateGraph`)
 - **Persistência:** SQLite (`sqlite3` com SQL explícito)
-- **Interfaces:** `typer` + `rich` (CLI) e `streamlit` (UI Web — Fase 5)
+- **Interfaces:** `typer` + `rich` (CLI) e `streamlit` (UI Web)
 - **Qualidade e CI/CD:** `pytest`, `pytest-cov`, `ruff`, GitHub Actions
 
 ---
@@ -175,11 +175,39 @@ Repositórios verificados: 2 | Novos releases: 1 | Ignorados (já processados): 
 
 ---
 
+## Interface Web (Streamlit)
+
+Além da CLI, o **Patch Radar** disponibiliza uma interface web em **Streamlit** na porta `8501`, executada isoladamente dentro do Docker sem instalar dependências no host e consumindo os mesmos casos de uso e grafo **LangGraph**.
+
+### Subir a interface web
+
+```bash
+make ui
+```
+
+Ou diretamente via Docker Compose:
+
+```bash
+docker compose --profile ui up ui
+```
+
+Após inicializar o serviço, acesse no navegador:
+
+- `http://localhost:8501`
+
+### Abas disponíveis
+
+1. **Repositórios e Métricas:** painel de estatísticas (`stats`), cadastro de novos repositórios (`owner/name` + categoria) e tabela filtrável por categoria.
+2. **Radar e Histórico:** execução sob demanda de verificação de novidades (`check`) por repositório/categoria e histórico persistido em cards filtráveis por repositório e nível de impacto (`alto`, `medio`, `baixo`).
+3. **Chat RAG:** consulta semântica em linguagem natural (`ask`) com filtro opcional por repositório, controle de trechos recuperados (`top_k`), histórico na sessão, versões citadas e links para as fontes.
+
+---
+
 ## Testes, Qualidade e CI
 
 A suíte automatizada cobre três camadas sem depender de internet ou cota real da API do Gemini:
 
-- `tests/unit/`: domínio, clientes externos com transporte/SDK simulados, casos de uso com fakes e CLI.
+- `tests/unit/`: domínio, clientes externos com transporte/SDK simulados, casos de uso com fakes, CLI e smoke tests da UI (`tests/unit/test_ui.py`).
 - `tests/integration/`: SQLite real em `:memory:`, ChromaDB local e grafo de estados LangGraph.
 - `tests/e2e/`: fluxo ponta a ponta via `CliRunner` integrando CLI → LangGraph → SQLite → ChromaDB (simulando apenas as fronteiras HTTP GitHub/Gemini).
 

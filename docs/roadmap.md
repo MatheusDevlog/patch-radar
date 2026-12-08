@@ -63,6 +63,6 @@ Acompanhamento incremental das entregas do **Patch Radar**. Cada item representa
 
 ## Fase 5 — Interface Gráfica (Streamlit)
 
-- [ ] Implementar `src/patch_radar/interfaces/ui/app.py` consumindo exclusivamente os `use_cases` e `agent_graph` (zero regra de negócio na UI).
-- [ ] Disponibilizar telas de cadastro de repositórios, verificação de novidades com cards filtráveis por nível de impacto e chat RAG com citação de versões.
-- [ ] Configurar serviço `ui` no `docker-compose.yml` (porta `8501`) e validar smoke tests da camada de interface.
+- [x] Implementar `src/patch_radar/interfaces/ui/app.py` consumindo exclusivamente os `use_cases` e `agent_graph` (zero regra de negócio na UI).
+- [x] Disponibilizar telas de cadastro de repositórios, verificação de novidades com cards filtráveis por nível de impacto e chat RAG com citação de versões.
+- [x] Configurar serviço `ui` no `docker-compose.yml` (porta `8501`) e validar smoke tests da camada de interface.
