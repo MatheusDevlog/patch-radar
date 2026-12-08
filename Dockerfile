@@ -10,9 +10,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
-RUN uv sync --no-install-project
+RUN uv sync --extra ui --no-install-project
 
 COPY src ./src
-RUN uv sync
+RUN uv sync --extra ui
 
 CMD ["patch-radar", "--help"]

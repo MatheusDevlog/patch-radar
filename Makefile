@@ -1,4 +1,4 @@
-.PHONY: lab test cov lint format shell build radar list-repos check stats
+.PHONY: lab test cov lint format shell build radar list-repos check stats ui
 
 lab:
 	docker compose run --rm app uv run --no-sync python playground.py
@@ -33,3 +33,6 @@ check:
 
 stats:
 	docker compose run --rm app patch-radar stats
+
+ui:
+	docker compose --profile ui up ui
